@@ -92,7 +92,7 @@ public class ConsultasService
         if (!consulta.PuedeCancelarse)
             return ServiceResult<Consulta>.BadRequest($"No se puede cancelar una consulta en estado {consulta.Estado}.");
 
-        if (consulta.FechaHora - DateTime.Now < TimeSpan.FromHours(23))
+        if (consulta.FechaHora - DateTime.Now < TimeSpan.FromHours(24))
             return ServiceResult<Consulta>.BadRequest("No se puede cancelar con menos de 24 horas de anticipación.");
 
         consulta.Estado = EstadoConsulta.Cancelado;
