@@ -49,8 +49,8 @@ export default {
       const res = await consultasApi.getById(this.$route.params.id)
       this.consulta = res.data
       this.nuevoEstado = this.consulta.estado
-    } catch {
-      alert('Error al procesar la solicitud')
+    } catch (error) {
+      alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
     }
   },
   methods: {
@@ -61,8 +61,9 @@ export default {
       try {
         const res = await consultasApi.actualizarEstado(this.consulta.id, { estado: this.nuevoEstado })
         this.consulta = res.data
-      } catch {
-        alert('Error al procesar la solicitud')
+        this.nuevoEstado = this.consulta.estado
+      } catch (error) {
+        alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
       }
     },
     async registrarAtencion() {
@@ -70,15 +71,27 @@ export default {
         const res = await consultasApi.registrarAtencion(this.consulta.id)
         this.consulta = res.data
         this.nuevoEstado = this.consulta.estado
-      } catch {
-        alert('Error al procesar la solicitud')
+      } catch (error) {
+        alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
       }
     },
     async cancelar() {
-      await consultasApi.cancelar(this.consulta.id)
+      try {
+        const res = await consultasApi.cancelar(this.consulta.id)
+        this.consulta = res.data
+        this.nuevoEstado = this.consulta.estado
+      } catch (error) {
+        alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
+      }
     },
     async marcarInasistencia() {
-      await consultasApi.marcarInasistencia(this.consulta.id)
+      try {
+        const res = await consultasApi.marcarInasistencia(this.consulta.id)
+        this.consulta = res.data
+        this.nuevoEstado = this.consulta.estado
+      } catch (error) {
+        alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
+      }
     }
   }
 }
