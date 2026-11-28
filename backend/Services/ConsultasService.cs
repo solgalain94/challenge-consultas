@@ -65,7 +65,10 @@ public class ConsultasService
 
     public async Task<ServiceResult<Consulta>> Confirmar(int id)
     {
-        var consulta = await _context.Consultas.FindAsync(id);
+        var consulta = await _context.Consultas
+            .Include(c => c.Afiliado)
+            .Include(c => c.Profesional)
+            .FirstOrDefaultAsync(c => c.Id == id);
         if (consulta == null)
             return ServiceResult<Consulta>.NotFound("Consulta no encontrada.");
 
@@ -79,7 +82,10 @@ public class ConsultasService
 
     public async Task<ServiceResult<Consulta>> Cancelar(int id)
     {
-        var consulta = await _context.Consultas.FindAsync(id);
+        var consulta = await _context.Consultas
+            .Include(c => c.Afiliado)
+            .Include(c => c.Profesional)
+            .FirstOrDefaultAsync(c => c.Id == id);
         if (consulta == null)
             return ServiceResult<Consulta>.NotFound("Consulta no encontrada.");
 
@@ -96,7 +102,10 @@ public class ConsultasService
 
     public async Task<ServiceResult<Consulta>> MarcarInasistencia(int id)
     {
-        var consulta = await _context.Consultas.FindAsync(id);
+        var consulta = await _context.Consultas
+            .Include(c => c.Afiliado)
+            .Include(c => c.Profesional)
+            .FirstOrDefaultAsync(c => c.Id == id);
         if (consulta == null)
             return ServiceResult<Consulta>.NotFound("Consulta no encontrada.");
 
@@ -113,7 +122,10 @@ public class ConsultasService
 
     public async Task<ServiceResult<Consulta>> RegistrarAtencion(int id)
     {
-        var consulta = await _context.Consultas.FindAsync(id);
+        var consulta = await _context.Consultas
+            .Include(c => c.Afiliado)
+            .Include(c => c.Profesional)
+            .FirstOrDefaultAsync(c => c.Id == id);
         if (consulta == null)
             return ServiceResult<Consulta>.NotFound("Consulta no encontrada.");
 
@@ -130,7 +142,10 @@ public class ConsultasService
 
     public async Task<ServiceResult<Consulta>> ActualizarEstado(int id, EstadoConsulta estado)
     {
-        var consulta = await _context.Consultas.FindAsync(id);
+        var consulta = await _context.Consultas
+            .Include(c => c.Afiliado)
+            .Include(c => c.Profesional)
+            .FirstOrDefaultAsync(c => c.Id == id);
         if (consulta == null)
             return ServiceResult<Consulta>.NotFound("Consulta no encontrada.");
 
