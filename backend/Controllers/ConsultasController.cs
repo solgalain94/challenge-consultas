@@ -70,17 +70,4 @@ public class ConsultasController : ControllerBase
         if (!result.Success) return result.ToErrorActionResult();
         return Ok(result.Value);
     }
-
-    [HttpPut("{id}/estado")]
-    public async Task<IActionResult> ActualizarEstado(int id, [FromBody] ActualizarEstadoRequest request)
-    {
-        var result = await _service.ActualizarEstado(id, request.Estado);
-        if (!result.Success) return result.ToErrorActionResult();
-        return Ok(result.Value);
-    }
-}
-
-public class ActualizarEstadoRequest
-{
-    public EstadoConsulta Estado { get; set; }
 }
