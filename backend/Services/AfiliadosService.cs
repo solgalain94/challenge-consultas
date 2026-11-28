@@ -16,7 +16,9 @@ public class AfiliadosService
 
     public async Task<ServiceResult<List<Afiliado>>> GetAll()
     {
-        var afiliados = await _context.Afiliados.ToListAsync();
+        var afiliados = await _context.Afiliados
+            .Where(a => a.isActive)
+            .ToListAsync();
         return ServiceResult<List<Afiliado>>.Ok(afiliados);
     }
 
@@ -59,7 +61,7 @@ public class AfiliadosService
         if (afiliado == null)
             return ServiceResult<Afiliado>.NotFound("Afiliado no encontrado.");
 
-        _context.Afiliados.Remove(afiliado);
+        afiliado.isActive = false;
         await _context.SaveChangesAsync();
         return ServiceResult<Afiliado>.Ok(afiliado);
     }
