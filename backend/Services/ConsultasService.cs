@@ -63,11 +63,28 @@ public class ConsultasService
         return ServiceResult<Consulta>.Ok(consulta);
     }
 
+    public async Task<ServiceResult<Consulta>> Confirmar(int id)
+    {
+        var consulta = await _context.Consultas.FindAsync(id);
+        if (consulta == null)
+            return ServiceResult<Consulta>.NotFound("Consulta no encontrada.");
+
+        if (!consulta.PuedeConfirmarse)
+            return ServiceResult<Consulta>.BadRequest($"No se puede confirmar una consulta en estado {consulta.Estado}.");
+
+        consulta.Estado = EstadoConsulta.Confirmado;
+        await _context.SaveChangesAsync();
+        return ServiceResult<Consulta>.Ok(consulta);
+    }
+
     public async Task<ServiceResult<Consulta>> Cancelar(int id)
     {
         var consulta = await _context.Consultas.FindAsync(id);
         if (consulta == null)
             return ServiceResult<Consulta>.NotFound("Consulta no encontrada.");
+
+        if (!consulta.PuedeCancelarse)
+            return ServiceResult<Consulta>.BadRequest($"No se puede cancelar una consulta en estado {consulta.Estado}.");
 
         if (consulta.FechaHora - DateTime.Now < TimeSpan.FromHours(23))
             return ServiceResult<Consulta>.BadRequest("No se puede cancelar con menos de 24 horas de anticipación.");
@@ -83,6 +100,9 @@ public class ConsultasService
         if (consulta == null)
             return ServiceResult<Consulta>.NotFound("Consulta no encontrada.");
 
+        if (!consulta.PuedeMarcarInasistencia)
+            return ServiceResult<Consulta>.BadRequest($"No se puede marcar inasistencia en una consulta en estado {consulta.Estado}.");
+
         if (consulta.FechaHora > DateTime.Now)
             return ServiceResult<Consulta>.BadRequest("No se puede registrar una inasistencia sobre una consulta futura.");
 
@@ -97,6 +117,9 @@ public class ConsultasService
         if (consulta == null)
             return ServiceResult<Consulta>.NotFound("Consulta no encontrada.");
 
+        if (!consulta.PuedeAtenderse)
+            return ServiceResult<Consulta>.BadRequest($"No se puede registrar atención de una consulta en estado {consulta.Estado}.");
+
         if (!consulta.FechaHora.IsInCurrentYear())
             return ServiceResult<Consulta>.BadRequest("Solo se pueden registrar atenciones de consultas del año en curso.");
 
@@ -110,6 +133,9 @@ public class ConsultasService
         var consulta = await _context.Consultas.FindAsync(id);
         if (consulta == null)
             return ServiceResult<Consulta>.NotFound("Consulta no encontrada.");
+
+        if (!consulta.PuedeTransicionarA(estado))
+            return ServiceResult<Consulta>.BadRequest($"Transición inválida: no se puede pasar de {consulta.Estado} a {estado}.");
 
         consulta.Estado = estado;
         await _context.SaveChangesAsync();

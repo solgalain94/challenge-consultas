@@ -47,6 +47,14 @@ public class ConsultasController : ControllerBase
         return Ok(result.Value);
     }
 
+    [HttpPost("{id}/confirmar")]
+    public async Task<IActionResult> Confirmar(int id)
+    {
+        var result = await _service.Confirmar(id);
+        if (!result.Success) return result.ToErrorActionResult();
+        return Ok(result.Value);
+    }
+
     [HttpPost("{id}/inasistencia")]
     public async Task<IActionResult> MarcarInasistencia(int id)
     {
