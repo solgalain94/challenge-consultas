@@ -8,6 +8,8 @@ namespace ConsultasPlan.Services;
 
 public class ConsultasService
 {
+    private const int BloqueoDuracionDias = 30;
+
     private readonly AppDbContext _context;
 
     public ConsultasService(AppDbContext context)
@@ -46,7 +48,17 @@ public class ConsultasService
             return ServiceResult<Consulta>.NotFound("Afiliado no encontrado.");
 
         if (afiliado.Bloqueado)
-            return ServiceResult<Consulta>.BadRequest("El afiliado se encuentra bloqueado para agendar consultas.");
+        {
+            // Desbloqueo diferido: si el bloqueo superó su vigencia, se levanta al intentar agendar.
+            var bloqueoVigente = !afiliado.FechaBloqueo.HasValue
+                || afiliado.FechaBloqueo.Value.AddDays(BloqueoDuracionDias) > DateTime.Now;
+
+            if (bloqueoVigente)
+                return ServiceResult<Consulta>.BadRequest("El afiliado se encuentra bloqueado para agendar consultas.");
+
+            afiliado.Bloqueado = false;
+            afiliado.FechaBloqueo = null;
+        }
 
         var profesionalExiste = await _context.Profesionales.AnyAsync(p => p.Id == consulta.ProfesionalId);
         if (!profesionalExiste)
