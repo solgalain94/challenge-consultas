@@ -38,6 +38,9 @@ public class ConsultasService
 
     public async Task<ServiceResult<Consulta>> Crear(Consulta consulta)
     {
+        if (consulta.FechaHora < DateTime.Now)
+            return ServiceResult<Consulta>.BadRequest("No se puede agendar una consulta en una fecha u hora pasada.");
+
         var afiliado = await _context.Afiliados.FindAsync(consulta.AfiliadoId);
         if (afiliado == null)
             return ServiceResult<Consulta>.NotFound("Afiliado no encontrado.");

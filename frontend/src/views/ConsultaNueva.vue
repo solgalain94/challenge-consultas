@@ -29,7 +29,7 @@
       </div>
       <div class="form-group">
         <label>Fecha y hora</label>
-        <input type="datetime-local" v-model="form.fechaHora" />
+        <input type="datetime-local" v-model="form.fechaHora" :min="minFechaHora" />
       </div>
       <div class="form-group">
         <label>Motivo</label>
@@ -56,6 +56,13 @@ export default {
       },
       afiliados: [],
       profesionales: []
+    }
+  },
+  computed: {
+    minFechaHora() {
+      const ahora = new Date()
+      ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset())
+      return ahora.toISOString().slice(0, 16)
     }
   },
   async mounted() {
