@@ -7,6 +7,7 @@ export const consultasApi = {
   getById:            (id)        => axios.get(`${BASE_URL}/consultas/${id}`),
   create:             (data)      => axios.post(`${BASE_URL}/consultas`, data),
   cancelar:           (id)        => axios.get(`${BASE_URL}/consultas/cancelar/${id}`),
+  confirmar:          (id)        => axios.post(`${BASE_URL}/consultas/${id}/confirmar`),
   marcarInasistencia: (id)        => axios.post(`${BASE_URL}/consultas/${id}/inasistencia`),
   registrarAtencion:  (id)        => axios.post(`${BASE_URL}/consultas/${id}/atencion`),
   actualizarEstado:   (id, data)  => axios.put(`${BASE_URL}/consultas/${id}/estado`, data)
