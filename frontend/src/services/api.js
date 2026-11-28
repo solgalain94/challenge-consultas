@@ -13,11 +13,12 @@ export const consultasApi = {
 }
 
 export const afiliadosApi = {
-  getAll:  ()          => axios.get(`${BASE_URL}/afiliados`),
-  getById: (id)        => axios.get(`${BASE_URL}/afiliados/${id}`),
-  create:  (data)      => axios.post(`${BASE_URL}/afiliados`, data),
-  update:  (id, data)  => axios.put(`${BASE_URL}/afiliados/${id}`, data),
-  delete:  (id)        => axios.delete(`${BASE_URL}/afiliados/${id}`)
+  getAll:    (incluirInactivos = false) => axios.get(`${BASE_URL}/afiliados`, { params: { incluirInactivos } }),
+  getById:   (id)        => axios.get(`${BASE_URL}/afiliados/${id}`),
+  create:    (data)      => axios.post(`${BASE_URL}/afiliados`, data),
+  update:    (id, data)  => axios.put(`${BASE_URL}/afiliados/${id}`, data),
+  delete:    (id)        => axios.delete(`${BASE_URL}/afiliados/${id}`),
+  reactivar: (id)        => axios.put(`${BASE_URL}/afiliados/${id}/reactivar`)
 }
 
 export const profesionalesApi = {

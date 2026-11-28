@@ -14,11 +14,13 @@ public class AfiliadosService
         _context = context;
     }
 
-    public async Task<ServiceResult<List<Afiliado>>> GetAll()
+    public async Task<ServiceResult<List<Afiliado>>> GetAll(bool incluirInactivos = false)
     {
-        var afiliados = await _context.Afiliados
-            .Where(a => a.isActive)
-            .ToListAsync();
+        var query = _context.Afiliados.AsQueryable();
+        if (!incluirInactivos)
+            query = query.Where(a => a.isActive);
+
+        var afiliados = await query.ToListAsync();
         return ServiceResult<List<Afiliado>>.Ok(afiliados);
     }
 
@@ -62,6 +64,20 @@ public class AfiliadosService
             return ServiceResult<Afiliado>.NotFound("Afiliado no encontrado.");
 
         afiliado.isActive = false;
+        await _context.SaveChangesAsync();
+        return ServiceResult<Afiliado>.Ok(afiliado);
+    }
+
+    public async Task<ServiceResult<Afiliado>> Reactivar(int id)
+    {
+        var afiliado = await _context.Afiliados.FindAsync(id);
+        if (afiliado == null)
+            return ServiceResult<Afiliado>.NotFound("Afiliado no encontrado.");
+
+        if (afiliado.isActive)
+            return ServiceResult<Afiliado>.BadRequest("El afiliado ya se encuentra activo.");
+
+        afiliado.isActive = true;
         await _context.SaveChangesAsync();
         return ServiceResult<Afiliado>.Ok(afiliado);
     }
