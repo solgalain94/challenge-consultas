@@ -139,21 +139,4 @@ public class ConsultasService
         await _context.SaveChangesAsync();
         return ServiceResult<Consulta>.Ok(consulta);
     }
-
-    public async Task<ServiceResult<Consulta>> ActualizarEstado(int id, EstadoConsulta estado)
-    {
-        var consulta = await _context.Consultas
-            .Include(c => c.Afiliado)
-            .Include(c => c.Profesional)
-            .FirstOrDefaultAsync(c => c.Id == id);
-        if (consulta == null)
-            return ServiceResult<Consulta>.NotFound("Consulta no encontrada.");
-
-        if (!consulta.PuedeTransicionarA(estado))
-            return ServiceResult<Consulta>.BadRequest($"Transición inválida: no se puede pasar de {consulta.Estado} a {estado}.");
-
-        consulta.Estado = estado;
-        await _context.SaveChangesAsync();
-        return ServiceResult<Consulta>.Ok(consulta);
-    }
 }
