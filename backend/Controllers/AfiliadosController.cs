@@ -17,9 +17,9 @@ public class AfiliadosController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll([FromQuery] bool incluirInactivos = false)
     {
-        var result = await _service.GetAll();
+        var result = await _service.GetAll(incluirInactivos);
         return Ok(result.Value);
     }
 
@@ -53,5 +53,13 @@ public class AfiliadosController : ControllerBase
         var result = await _service.Delete(id);
         if (!result.Success) return result.ToErrorActionResult();
         return NoContent();
+    }
+
+    [HttpPut("{id}/reactivar")]
+    public async Task<IActionResult> Reactivar(int id)
+    {
+        var result = await _service.Reactivar(id);
+        if (!result.Success) return result.ToErrorActionResult();
+        return Ok(result.Value);
     }
 }

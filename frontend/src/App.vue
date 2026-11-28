@@ -85,6 +85,8 @@ button {
 button:hover { background: #1558b0; }
 .btn-danger { background: #d32f2f; }
 .btn-danger:hover { background: #b71c1c; }
+.btn-success { background: #2e7d32; }
+.btn-success:hover { background: #1b5e20; }
 .form-group {
   margin-bottom: 18px;
 }
