@@ -23,10 +23,11 @@
       </div>
 
       <div style="display: flex; gap: 10px">
+        <button v-if="consulta.puedeConfirmarse" @click="confirmar">Confirmar</button>
         <button v-if="consulta.puedeAtenderse" @click="registrarAtencion">Registrar atención</button>
         <button v-if="consulta.puedeCancelarse" class="btn-danger" @click="cancelar">Cancelar consulta</button>
         <button v-if="consulta.puedeMarcarInasistencia" @click="marcarInasistencia">Marcar inasistencia</button>
-        <p v-if="!consulta.puedeAtenderse && !consulta.puedeCancelarse && !consulta.puedeMarcarInasistencia"
+        <p v-if="!consulta.puedeConfirmarse && !consulta.puedeAtenderse && !consulta.puedeCancelarse && !consulta.puedeMarcarInasistencia"
            style="color:#888; font-size:14px; margin:0">
           No hay acciones disponibles para una consulta en estado {{ consulta.estado }}.
         </p>
@@ -60,6 +61,15 @@ export default {
   methods: {
     formatFecha(fecha) {
       return new Date(fecha).toLocaleString('es-AR')
+    },
+    async confirmar() {
+      try {
+        const res = await consultasApi.confirmar(this.consulta.id)
+        this.consulta = res.data
+        this.nuevoEstado = this.consulta.estado
+      } catch (error) {
+        alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
+      }
     },
     async cambiarEstado() {
       try {
