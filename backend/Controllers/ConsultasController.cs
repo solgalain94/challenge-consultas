@@ -39,7 +39,7 @@ public class ConsultasController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = result.Value!.Id }, result.Value);
     }
 
-    [HttpGet("cancelar/{id}")]
+    [HttpPost("{id}/cancelar")]
     public async Task<IActionResult> CancelarConsulta(int id)
     {
         var result = await _service.Cancelar(id);
