@@ -23,9 +23,13 @@
       </div>
 
       <div style="display: flex; gap: 10px">
-        <button @click="registrarAtencion">Registrar atención</button>
-        <button class="btn-danger" @click="cancelar">Cancelar consulta</button>
-        <button @click="marcarInasistencia">Marcar inasistencia</button>
+        <button v-if="consulta.puedeAtenderse" @click="registrarAtencion">Registrar atención</button>
+        <button v-if="consulta.puedeCancelarse" class="btn-danger" @click="cancelar">Cancelar consulta</button>
+        <button v-if="consulta.puedeMarcarInasistencia" @click="marcarInasistencia">Marcar inasistencia</button>
+        <p v-if="!consulta.puedeAtenderse && !consulta.puedeCancelarse && !consulta.puedeMarcarInasistencia"
+           style="color:#888; font-size:14px; margin:0">
+          No hay acciones disponibles para una consulta en estado {{ consulta.estado }}.
+        </p>
       </div>
     </div>
     <p v-else>Cargando...</p>
