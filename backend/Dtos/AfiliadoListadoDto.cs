@@ -16,4 +16,5 @@ public class AfiliadoListadoDto
     public bool Bloqueado { get; set; }
     public bool isActive { get; set; }
     public int ConsultasNutricion { get; set; }
+    public int LimiteNutricion { get; set; }
 }

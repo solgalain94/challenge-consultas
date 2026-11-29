@@ -20,6 +20,17 @@ public static class DbSeeder
         db.Sedes.AddRange(sedes);
         db.SaveChanges();
 
+        // Cupos por plan y especialidad. Hoy existe un único plan ("Plan Integral") con cupo de
+        // nutrición (6/año, 1/mes). Nuevas filas habilitan cupos para otros planes/especialidades.
+        db.CuposEspecialidad.Add(new CupoEspecialidad
+        {
+            Plan = "Plan Integral",
+            Especialidad = "Nutrición",
+            LimiteAnual = 6,
+            LimiteMensual = 1
+        });
+        db.SaveChanges();
+
         var profesionales = new[]
         {
             new Profesional { NombreCompleto = "Dr. Alejandro Ríos",   Especialidad = "Clínica Médica", SedeId = sedes[0].Id },

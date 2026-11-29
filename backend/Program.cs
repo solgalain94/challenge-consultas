@@ -9,6 +9,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<AfiliadosService>();
 builder.Services.AddScoped<ConsultasService>();
+builder.Services.AddScoped<CupoService>();
 
 builder.Services.AddControllers().AddJsonOptions(options =>
 {

@@ -11,10 +11,12 @@ public class ConsultasService
     private const int BloqueoDuracionDias = 30;
 
     private readonly AppDbContext _context;
+    private readonly CupoService _cupo;
 
-    public ConsultasService(AppDbContext context)
+    public ConsultasService(AppDbContext context, CupoService cupo)
     {
         _context = context;
+        _cupo = cupo;
     }
 
     public async Task<ServiceResult<List<Consulta>>> GetAll()
@@ -71,23 +73,10 @@ public class ConsultasService
         if (consultaConflicto)
             return ServiceResult<Consulta>.BadRequest("El profesional ya tiene una consulta en ese horario.");
 
-        // Política de cupo de nutrición: aplica solo a consultas presenciales de nutrición.
-        if (profesional.Especialidad == CupoNutricion.Especialidad && consulta.Modalidad == ModalidadConsulta.Presencial)
-        {
-            var fechas = await CupoNutricion.QueConsumenCupo(_context.Consultas)
-                .Where(c => c.AfiliadoId == consulta.AfiliadoId)
-                .Select(c => c.FechaHora)
-                .ToListAsync();
-
-            var anio = consulta.FechaHora.Year;
-            var mes = consulta.FechaHora.Month;
-
-            if (fechas.Count(f => f.Year == anio) >= CupoNutricion.LimiteAnual)
-                return ServiceResult<Consulta>.BadRequest($"El afiliado alcanzó el cupo de {CupoNutricion.LimiteAnual} consultas de nutrición en el año.");
-
-            if (fechas.Any(f => f.Year == anio && f.Month == mes))
-                return ServiceResult<Consulta>.BadRequest("El afiliado ya tiene una consulta de nutrición este mes.");
-        }
+        // Política de cupo configurable por plan y especialidad (tabla CupoEspecialidad).
+        var errorCupo = await _cupo.Validar(afiliado, profesional, consulta);
+        if (errorCupo != null)
+            return ServiceResult<Consulta>.BadRequest(errorCupo);
 
         consulta.FechaCreacion = DateTime.Now;
         consulta.Estado = EstadoConsulta.Pendiente;
