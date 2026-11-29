@@ -35,7 +35,7 @@ public class AfiliadosService
 
     public async Task<ServiceResult<Afiliado>> Create(Afiliado afiliado)
     {
-        afiliado.createdAt = DateTime.UtcNow;
+        afiliado.createdAt = DateTime.Now;
         afiliado.isActive = true;
         _context.Afiliados.Add(afiliado);
         await _context.SaveChangesAsync();

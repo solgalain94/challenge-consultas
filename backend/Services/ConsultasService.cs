@@ -71,7 +71,7 @@ public class ConsultasService
         if (consultaConflicto)
             return ServiceResult<Consulta>.BadRequest("El profesional ya tiene una consulta en ese horario.");
 
-        consulta.FechaCreacion = DateTime.UtcNow;
+        consulta.FechaCreacion = DateTime.Now;
         consulta.Estado = EstadoConsulta.Pendiente;
         _context.Consultas.Add(consulta);
         await _context.SaveChangesAsync();
