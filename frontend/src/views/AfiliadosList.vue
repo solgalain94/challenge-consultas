@@ -17,7 +17,7 @@
           <th>Email</th>
           <th>Teléfono</th>
           <th>Plan</th>
-          <th>Consultas usadas</th>
+          <th>Consultas Nutrición</th>
           <th>Bloqueado</th>
           <th>Acciones</th>
         </tr>
@@ -30,7 +30,7 @@
           <td>{{ a.email }}</td>
           <td>{{ a.telefono }}</td>
           <td>{{ a.plan }}</td>
-          <td>{{ a.consultasUsadas }}</td>
+          <td>{{ a.consultasNutricion }} / 6</td>
           <td>
             <span v-if="a.bloqueado" style="color: #d32f2f; font-weight: 600">Sí</span>
             <span v-else style="color: #388e3c">No</span>

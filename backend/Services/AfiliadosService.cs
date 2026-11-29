@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ConsultasPlan.Common;
 using ConsultasPlan.Data;
+using ConsultasPlan.Dtos;
 using ConsultasPlan.Models;
 
 namespace ConsultasPlan.Services;
@@ -14,14 +15,38 @@ public class AfiliadosService
         _context = context;
     }
 
-    public async Task<ServiceResult<List<Afiliado>>> GetAll(bool incluirInactivos = false)
+    public async Task<ServiceResult<List<AfiliadoListadoDto>>> GetAll(bool incluirInactivos = false)
     {
         var query = _context.Afiliados.AsQueryable();
         if (!incluirInactivos)
             query = query.Where(a => a.isActive);
 
         var afiliados = await query.ToListAsync();
-        return ServiceResult<List<Afiliado>>.Ok(afiliados);
+
+        // Cupo de nutrición usado en el año en curso
+        var anio = DateTime.Now.Year;
+        var fechas = await CupoNutricion.QueConsumenCupo(_context.Consultas)
+            .Select(c => new { c.AfiliadoId, c.FechaHora })
+            .ToListAsync();
+        var conteos = fechas
+            .Where(f => f.AfiliadoId != null && f.FechaHora.Year == anio)
+            .GroupBy(f => f.AfiliadoId!.Value)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        var dtos = afiliados.Select(a => new AfiliadoListadoDto
+        {
+            Id = a.Id,
+            NombreCompleto = a.NombreCompleto,
+            DNI = a.DNI,
+            Email = a.Email,
+            Telefono = a.Telefono,
+            Plan = a.Plan,
+            Bloqueado = a.Bloqueado,
+            isActive = a.isActive,
+            ConsultasNutricion = conteos.GetValueOrDefault(a.Id, 0)
+        }).ToList();
+
+        return ServiceResult<List<AfiliadoListadoDto>>.Ok(dtos);
     }
 
     public async Task<ServiceResult<Afiliado>> GetById(int id)
