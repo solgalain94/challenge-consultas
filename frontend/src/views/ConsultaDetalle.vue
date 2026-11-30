@@ -12,20 +12,15 @@
       <div class="detail-row"><span class="label">Estado</span><span>{{ consulta.estado }}</span></div>
       <div class="detail-row"><span class="label">Motivo</span><span>{{ consulta.motivo }}</span></div>
 
-      <div style="margin-top: 24px">
-        <div class="form-group">
-          <label>Cambiar estado</label>
-          <select v-model="nuevoEstado">
-            <option v-for="e in estados" :key="e" :value="e">{{ e }}</option>
-          </select>
-        </div>
-        <button @click="cambiarEstado" style="margin-bottom: 16px">Actualizar estado</button>
-      </div>
-
-      <div style="display: flex; gap: 10px">
-        <button @click="registrarAtencion">Registrar atención</button>
-        <button class="btn-danger" @click="cancelar">Cancelar consulta</button>
-        <button @click="marcarInasistencia">Marcar inasistencia</button>
+      <div style="display: flex; gap: 10px; margin-top: 24px">
+        <button v-if="consulta.puedeConfirmarse" @click="confirmar">Confirmar</button>
+        <button v-if="consulta.puedeAtenderse" @click="registrarAtencion">Registrar atención</button>
+        <button v-if="consulta.puedeCancelarse" class="btn-danger" @click="cancelar">Cancelar consulta</button>
+        <button v-if="consulta.puedeMarcarInasistencia" @click="marcarInasistencia">Marcar inasistencia</button>
+        <p v-if="!consulta.puedeConfirmarse && !consulta.puedeAtenderse && !consulta.puedeCancelarse && !consulta.puedeMarcarInasistencia"
+           style="color:#888; font-size:14px; margin:0">
+          No hay acciones disponibles para una consulta en estado {{ consulta.estado }}.
+        </p>
       </div>
     </div>
     <p v-else>Cargando...</p>
@@ -39,46 +34,52 @@ export default {
   name: 'ConsultaDetalle',
   data() {
     return {
-      consulta: null,
-      nuevoEstado: 'Pendiente',
-      estados: ['Pendiente', 'Confirmado', 'Cancelado', 'Atendido', 'Inasistencia']
+      consulta: null
     }
   },
   async mounted() {
     try {
       const res = await consultasApi.getById(this.$route.params.id)
       this.consulta = res.data
-      this.nuevoEstado = this.consulta.estado
-    } catch {
-      alert('Error al procesar la solicitud')
+    } catch (error) {
+      alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
     }
   },
   methods: {
     formatFecha(fecha) {
       return new Date(fecha).toLocaleString('es-AR')
     },
-    async cambiarEstado() {
+    async confirmar() {
       try {
-        const res = await consultasApi.actualizarEstado(this.consulta.id, { estado: this.nuevoEstado })
+        const res = await consultasApi.confirmar(this.consulta.id)
         this.consulta = res.data
-      } catch {
-        alert('Error al procesar la solicitud')
+      } catch (error) {
+        alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
       }
     },
     async registrarAtencion() {
       try {
         const res = await consultasApi.registrarAtencion(this.consulta.id)
         this.consulta = res.data
-        this.nuevoEstado = this.consulta.estado
-      } catch {
-        alert('Error al procesar la solicitud')
+      } catch (error) {
+        alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
       }
     },
     async cancelar() {
-      await consultasApi.cancelar(this.consulta.id)
+      try {
+        const res = await consultasApi.cancelar(this.consulta.id)
+        this.consulta = res.data
+      } catch (error) {
+        alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
+      }
     },
     async marcarInasistencia() {
-      await consultasApi.marcarInasistencia(this.consulta.id)
+      try {
+        const res = await consultasApi.marcarInasistencia(this.consulta.id)
+        this.consulta = res.data
+      } catch (error) {
+        alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
+      }
     }
   }
 }

@@ -6,18 +6,19 @@ export const consultasApi = {
   getAll:             ()          => axios.get(`${BASE_URL}/consultas`),
   getById:            (id)        => axios.get(`${BASE_URL}/consultas/${id}`),
   create:             (data)      => axios.post(`${BASE_URL}/consultas`, data),
-  cancelar:           (id)        => axios.get(`${BASE_URL}/consultas/cancelar/${id}`),
+  cancelar:           (id)        => axios.post(`${BASE_URL}/consultas/${id}/cancelar`),
+  confirmar:          (id)        => axios.post(`${BASE_URL}/consultas/${id}/confirmar`),
   marcarInasistencia: (id)        => axios.post(`${BASE_URL}/consultas/${id}/inasistencia`),
-  registrarAtencion:  (id)        => axios.post(`${BASE_URL}/consultas/${id}/atencion`),
-  actualizarEstado:   (id, data)  => axios.put(`${BASE_URL}/consultas/${id}/estado`, data)
+  registrarAtencion:  (id)        => axios.post(`${BASE_URL}/consultas/${id}/atencion`)
 }
 
 export const afiliadosApi = {
-  getAll:  ()          => axios.get(`${BASE_URL}/afiliados`),
-  getById: (id)        => axios.get(`${BASE_URL}/afiliados/${id}`),
-  create:  (data)      => axios.post(`${BASE_URL}/afiliados`, data),
-  update:  (id, data)  => axios.put(`${BASE_URL}/afiliados/${id}`, data),
-  delete:  (id)        => axios.delete(`${BASE_URL}/afiliados/${id}`)
+  getAll:    (incluirInactivos = false) => axios.get(`${BASE_URL}/afiliados`, { params: { incluirInactivos } }),
+  getById:   (id)        => axios.get(`${BASE_URL}/afiliados/${id}`),
+  create:    (data)      => axios.post(`${BASE_URL}/afiliados`, data),
+  update:    (id, data)  => axios.put(`${BASE_URL}/afiliados/${id}`, data),
+  delete:    (id)        => axios.delete(`${BASE_URL}/afiliados/${id}`),
+  reactivar: (id)        => axios.put(`${BASE_URL}/afiliados/${id}/reactivar`)
 }
 
 export const profesionalesApi = {

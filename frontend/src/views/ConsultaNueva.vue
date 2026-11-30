@@ -10,6 +10,7 @@
             {{ a.nombreCompleto }} — DNI {{ a.dni }}
           </option>
         </select>
+        <span v-if="intentoEnvio && !form.afiliadoId" class="error-msg">Seleccioná un afiliado.</span>
       </div>
       <div class="form-group">
         <label>Profesional</label>
@@ -19,6 +20,7 @@
             {{ p.nombreCompleto }} — {{ p.especialidad }}
           </option>
         </select>
+        <span v-if="intentoEnvio && !form.profesionalId" class="error-msg">Seleccioná un profesional.</span>
       </div>
       <div class="form-group">
         <label>Modalidad</label>
@@ -29,7 +31,8 @@
       </div>
       <div class="form-group">
         <label>Fecha y hora</label>
-        <input type="datetime-local" v-model="form.fechaHora" />
+        <input type="datetime-local" v-model="form.fechaHora" :min="minFechaHora" />
+        <span v-if="intentoEnvio && !form.fechaHora" class="error-msg">Elegí una fecha y hora.</span>
       </div>
       <div class="form-group">
         <label>Motivo</label>
@@ -55,7 +58,15 @@ export default {
         motivo: ''
       },
       afiliados: [],
-      profesionales: []
+      profesionales: [],
+      intentoEnvio: false
+    }
+  },
+  computed: {
+    minFechaHora() {
+      const ahora = new Date()
+      ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset())
+      return ahora.toISOString().slice(0, 16)
     }
   },
   async mounted() {
@@ -63,12 +74,18 @@ export default {
       const [aRes, pRes] = await Promise.all([afiliadosApi.getAll(), profesionalesApi.getAll()])
       this.afiliados = aRes.data
       this.profesionales = pRes.data
-    } catch {
-      alert('Error al procesar la solicitud')
+    } catch (error) {
+      alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
     }
   },
   methods: {
     async guardar() {
+      this.intentoEnvio = true
+      if (!this.form.afiliadoId || !this.form.profesionalId || !this.form.fechaHora) {
+        return
+      }
+      if (!window.confirm('¿Confirmás la creación de la consulta?')) return
+
       try {
         await consultasApi.create({
           afiliadoId: Number(this.form.afiliadoId),
@@ -78,10 +95,19 @@ export default {
           motivo: this.form.motivo
         })
         this.$router.push('/consultas')
-      } catch {
-        alert('Error al procesar la solicitud')
+      } catch (error) {
+        alert(error.response?.data?.mensaje || 'Error al procesar la solicitud')
       }
     }
   }
 }
 </script>
+
+<style scoped>
+.error-msg {
+  display: block;
+  margin-top: 4px;
+  color: #d32f2f;
+  font-size: 12px;
+}
+</style>
